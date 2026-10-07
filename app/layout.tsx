@@ -13,6 +13,11 @@ import { YandexMetricaGate } from "@/components/analytics/YandexMetricaGate";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
 import "./globals.css";
 
+// Отключаем prerender на сервере — все страницы рендерятся по запросу.
+// Причина: Zustand persist читает localStorage при инициализации,
+// а на сборке localStorage нет — падает prerender.
+export const dynamic = "force-dynamic";
+
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
   variable: "--font-inter",
