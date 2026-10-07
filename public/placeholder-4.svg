@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#1A1B26"/>
+  <circle cx="200" cy="180" r="80" fill="none" stroke="#596F9A" stroke-width="2" opacity="0.5"/>
+  <path d="M215 140 L185 190 L205 190 L195 225 L230 175 L210 175 Z" fill="#596F9A" opacity="0.8"/>
+  <text x="200" y="310" font-family="system-ui, sans-serif" font-size="14" fill="#8589AC" text-anchor="middle">Фото 4</text>
+</svg>

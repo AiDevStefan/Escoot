@@ -1,0 +1,33 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1A1B26"/>
+      <stop offset="100%" stop-color="#101115"/>
+    </radialGradient>
+    <linearGradient id="bolt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#596F9A"/>
+      <stop offset="100%" stop-color="#405577"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#bg)"/>
+
+  <!-- Внешний круг -->
+  <circle cx="200" cy="185" r="95" fill="none" stroke="#596F9A" stroke-width="1" opacity="0.25"/>
+  <!-- Средний круг -->
+  <circle cx="200" cy="185" r="70" fill="none" stroke="#596F9A" stroke-width="1" opacity="0.4"/>
+  <!-- Внутренний круг -->
+  <circle cx="200" cy="185" r="48" fill="none" stroke="#6E84AF" stroke-width="1.2" opacity="0.6"/>
+
+  <!-- Молния -->
+  <path d="M212 130 L182 188 L203 188 L196 240 L228 178 L207 178 Z"
+        fill="url(#bolt)" opacity="0.85"/>
+
+  <!-- Подпись -->
+  <text x="200" y="320" text-anchor="middle"
+        font-family="system-ui, -apple-system, sans-serif"
+        font-size="14" letter-spacing="2"
+        fill="#8589AC" opacity="0.7">
+    ФОТО СКОРО
+  </text>
+</svg>

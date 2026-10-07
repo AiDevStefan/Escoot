@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <!-- Тень -->
+  <ellipse cx="400" cy="540" rx="220" ry="20" fill="#0066FF" opacity="0.1"/>
+
+  <!-- Заднее колесо -->
+  <circle cx="200" cy="480" r="70" stroke="#0F172A" stroke-width="8" fill="#F1F5F9"/>
+  <circle cx="200" cy="480" r="50" stroke="#0066FF" stroke-width="3" fill="none" opacity="0.4"/>
+  <circle cx="200" cy="480" r="10" fill="#0F172A"/>
+
+  <!-- Переднее колесо -->
+  <circle cx="620" cy="480" r="70" stroke="#0F172A" stroke-width="8" fill="#F1F5F9"/>
+  <circle cx="620" cy="480" r="50" stroke="#0066FF" stroke-width="3" fill="none" opacity="0.4"/>
+  <circle cx="620" cy="480" r="10" fill="#0F172A"/>
+
+  <!-- Рама -->
+  <path d="M200 480 L320 400 L480 400 L560 340 L620 480"
+        stroke="#0F172A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Дека -->
+  <rect x="300" y="390" width="220" height="20" rx="10" fill="#0066FF"/>
+
+  <!-- Руль -->
+  <path d="M560 340 L600 240 L660 220"
+        stroke="#0F172A" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <rect x="640" y="200" width="60" height="16" rx="8" fill="#0066FF"/>
+
+  <!-- Фара -->
+  <circle cx="580" cy="280" r="18" fill="#00A3FF" opacity="0.9"/>
+  <circle cx="580" cy="280" r="28" fill="#00A3FF" opacity="0.2"/>
+
+  <!-- Аккумулятор -->
+  <rect x="330" y="340" width="160" height="50" rx="12" fill="#0F172A"/>
+  <rect x="340" y="350" width="140" height="30" rx="8" fill="#0066FF" opacity="0.3"/>
+  <rect x="350" y="358" width="30" height="14" rx="4" fill="#00A3FF"/>
+  <rect x="390" y="358" width="30" height="14" rx="4" fill="#00A3FF"/>
+  <rect x="430" y="358" width="30" height="14" rx="4" fill="#00A3FF"/>
+
+  <!-- Молния-логотип -->
+  <path d="M410 290 L390 330 L405 330 L398 360 L420 320 L405 320 Z" fill="#00A3FF"/>
+</svg>
+ 

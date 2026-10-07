@@ -1,26 +1,83 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Фоны */
+  --color-bg: #101115;
+  --color-surface: #1A1B26;
+  --color-surface-2: #303147;
+
+  /* Акценты */
+  --color-accent: #596F9A;
+  --color-accent-hover: #6E84AF;
+  --color-accent-2: #405577;
+  --color-neon-blue: #596F9A;
+
+  /* Опасность */
+  --color-danger: #EF4444;
+
+  /* Текст */
+  --color-text: #F5F5F7;
+  --color-text-muted: #8589AC;
+
+  /* Границы */
+  --color-border: #2A2B3D;
+
+  /* Шрифты */
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Базовые стили */
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+
+/* Скроллбар */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-2);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-accent); }
+
+::selection {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* Утилита: скрыть скроллбар, но оставить прокрутку */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Юридические страницы */
+.prose-legal h2 {
+  color: var(--color-text);
+}
+.prose-legal strong {
+  color: var(--color-text);
+}
+.prose-legal a {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+.prose-legal a:hover {
+  color: var(--color-accent);
+}
+.prose-legal ul,
+.prose-legal ol {
+  padding-left: 1.25rem;
 }

@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { withMetricaProxy } from "@artginzburg/next-ym/config";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  /* другие настройки если есть */
 };
 
-export default nextConfig;
+export default withMetricaProxy(nextConfig);
