@@ -54,10 +54,10 @@ export default function CartPage() {
   const selectedTotal = useCart(selectSelectedTotal);
   const selectedCount = useCart(selectSelectedCount);
 
+  // Подписка на favorites — сам массив
+  const favoriteItems = useFavorites((s) => s.items);
   const toggleFavorite = useFavorites((s) => s.toggle);
-  const isFavorite = useFavorites((s) => (id: string) =>
-    s.items.some((p) => p.id === id)
-  );
+
   const applyPromocode = usePromocodes((s) => s.applyPromocode);
   const allPromocodes = usePromocodes((s) => s.promocodes);
   const setCheckoutSelection = useCheckoutSelection((s) => s.setSelected);
@@ -244,20 +244,26 @@ export default function CartPage() {
 
           {inStockItems.length > 0 && (
             <ul className="space-y-3">
-              {inStockItems.map((item) => (
-                <CartItemRow
-                  key={item.product.id}
-                  item={item}
-                  isSelected={selected.includes(item.product.id)}
-                  isFavorite={isFavorite(item.product.id)}
-                  onToggleSelect={() => toggleSelected(item.product.id)}
-                  onQuantityChange={(q) =>
-                    updateQuantity(item.product.id, q)
-                  }
-                  onRemove={() => remove(item.product.id)}
-                  onFavorite={() => toggleFavorite(item.product)}
-                />
-              ))}
+              {inStockItems.map((item) => {
+                const isFavorite = favoriteItems.some(
+                  (p) => p.id === item.product.id
+                );
+
+                return (
+                  <CartItemRow
+                    key={item.product.id}
+                    item={item}
+                    isSelected={selected.includes(item.product.id)}
+                    isFavorite={isFavorite}
+                    onToggleSelect={() => toggleSelected(item.product.id)}
+                    onQuantityChange={(q) =>
+                      updateQuantity(item.product.id, q)
+                    }
+                    onRemove={() => remove(item.product.id)}
+                    onFavorite={() => toggleFavorite(item.product)}
+                  />
+                );
+              })}
             </ul>
           )}
 
@@ -517,7 +523,6 @@ function CartItemRow({
           </div>
 
           <div className="flex gap-1">
-            {/* Сердечко — залито, если в избранном */}
             <button
               type="button"
               onClick={onFavorite}
