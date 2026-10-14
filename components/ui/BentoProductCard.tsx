@@ -5,22 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Bell,
-  Heart,
-  ShoppingCart,
-  Sparkles,
-  Star,
-  Zap,
-} from "lucide-react";
+import { ArrowRight, Bell, Heart, ShoppingCart, Star, Zap } from "lucide-react";
 import type { Product } from "@/types/product";
-import { formatPrice, discountPercent } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import { useAuth } from "@/store/auth";
 import { toast } from "@/store/toasts";
+import { ProductBadges } from "./ProductBadges";
 import { OneClickModal } from "./OneClickModal";
 import { StockAlertModal } from "@/components/forms/StockAlertModal";
 
@@ -39,9 +32,6 @@ export function BentoProductCard({
   const [stockAlertOpen, setStockAlertOpen] = useState(false);
 
   const hasDiscount = !!product.oldPrice && product.oldPrice > product.price;
-  const discount = hasDiscount
-    ? discountPercent(product.oldPrice!, product.price)
-    : 0;
 
   const toggleFavorite = useFavorites((s) => s.toggle);
   const isFavorite = useFavorites((s) =>
@@ -99,12 +89,8 @@ export function BentoProductCard({
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-          {/* Бейджи */}
-          <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
-            {product.isNew && <NewBadge />}
-            {product.isHit && <HitBadge />}
-            {hasDiscount && <DiscountBadge discount={discount} />}
-          </div>
+          {/* Бейджи — единый компонент, крупнее */}
+          <ProductBadges product={product} size="md" />
 
           {/* Кнопка-стрелка */}
           <Link
@@ -243,40 +229,5 @@ export function BentoProductCard({
         onClose={() => setStockAlertOpen(false)}
       />
     </>
-  );
-}
-
-/* ============================================
-   Бейджи — прямые углы, фиксированная ширина 64px
-   ============================================ */
-
-/** NEW — только иконка Sparkles ✨ */
-function NewBadge() {
-  return (
-    <span
-      aria-label="Новинка"
-      title="Новинка"
-      className="inline-flex w-[64px] items-center justify-center rounded-none bg-accent-2 px-2 py-1.5 text-white shadow-md"
-    >
-      <Sparkles className="h-3.5 w-3.5" />
-    </span>
-  );
-}
-
-/** ХИТ — надпись, зелёный */
-function HitBadge() {
-  return (
-    <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-green-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
-      ХИТ
-    </span>
-  );
-}
-
-/** Скидка — надпись, красный */
-function DiscountBadge({ discount }: { discount: number }) {
-  return (
-    <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-red-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
-      -{discount}%
-    </span>
   );
 }

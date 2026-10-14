@@ -27,7 +27,7 @@ import { RecentlyViewed } from "@/components/ui/RecentlyViewed";
 import { ViewTracker } from "@/components/ui/ViewTracker";
 import { PriceDropHint } from "@/components/ui/PriceDropHint";
 import { StickyBuyBar } from "@/components/ui/StickyBuyBar";
-import { Badge } from "@/components/ui";
+import { Badge, ProductBadges } from "@/components/ui";
 import { useProducts } from "@/store/products";
 import { useFavorites } from "@/store/favorites";
 import { usePriceAlerts } from "@/store/priceAlerts";
@@ -139,32 +139,19 @@ export function ProductDetail({ slug }: ProductDetailProps) {
       />
 
       <div className="grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)]">
+        {/* ЛЕВАЯ КОЛОНКА — галерея */}
         <div className="min-w-0 lg:sticky lg:top-20 lg:h-fit">
-          <ProductGallery
-            images={product.images}
-            alt={product.name}
-            badges={
-              <>
-                {product.isNew && (
-                  <Badge variant="accent-2" size="xs" shape="pill">
-                    NEW
-                  </Badge>
-                )}
-                {product.isHit && (
-                  <Badge variant="accent" size="xs" shape="pill">
-                    ХИТ
-                  </Badge>
-                )}
-                {hasDiscount && (
-                  <Badge variant="red" size="xs" shape="pill">
-                    -{discount}%
-                  </Badge>
-                )}
-              </>
-            }
-          />
+          <div className="relative">
+            <ProductGallery
+              images={product.images}
+              alt={product.name}
+            />
+            {/* Бейджи поверх галереи — единый компонент */}
+            <ProductBadges product={product} size="md" />
+          </div>
         </div>
 
+        {/* ПРАВАЯ КОЛОНКА */}
         <div className="flex min-w-0 flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <p className="text-xs text-text-muted">{product.brand}</p>
@@ -192,7 +179,6 @@ export function ProductDetail({ slug }: ProductDetailProps) {
                   aria-label={
                     isFavorite ? "Убрать из избранного" : "В избранное"
                   }
-                  title={isFavorite ? "Убрать из избранного" : "В избранное"}
                   className={cn(
                     "flex h-9 w-9 items-center justify-center rounded-lg border transition-colors",
                     isFavorite
@@ -208,7 +194,6 @@ export function ProductDetail({ slug }: ProductDetailProps) {
                   type="button"
                   onClick={handleShare}
                   aria-label="Поделиться"
-                  title="Поделиться"
                   className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-muted transition-colors hover:border-accent hover:text-accent-hover"
                 >
                   <Share2 className="h-4 w-4" />
@@ -217,7 +202,6 @@ export function ProductDetail({ slug }: ProductDetailProps) {
                   type="button"
                   onClick={() => setFaqOpen(true)}
                   aria-label="Частые вопросы"
-                  title="Частые вопросы"
                   className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-text-muted transition-colors hover:border-accent hover:text-accent-hover"
                 >
                   <HelpCircle className="h-4 w-4" />
@@ -429,10 +413,7 @@ function FeatureIcon({
   text: string;
 }) {
   return (
-    <div
-      className="flex items-center gap-1.5 text-text-muted"
-      title={text}
-    >
+    <div className="flex items-center gap-1.5 text-text-muted" title={text}>
       <span className="text-accent-hover">{icon}</span>
       <span className="hidden text-[11px] lg:inline">{text}</span>
     </div>

@@ -5,24 +5,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import {
-  Bell,
-  Eye,
-  Heart,
-  ShoppingCart,
-  Sparkles,
-  Star,
-  Zap,
-} from "lucide-react";
+import { Bell, Eye, Heart, ShoppingCart, Star, Zap } from "lucide-react";
 import type { Product } from "@/types/product";
-import { formatPrice, discountPercent } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useCart } from "@/store/cart";
 import { useFavorites } from "@/store/favorites";
 import { useAuth } from "@/store/auth";
 import { toast } from "@/store/toasts";
 import { QuickViewModal } from "./QuickViewModal";
-import { PriceDropBadge } from "./PriceDropBadge";
+import { ProductBadges } from "./ProductBadges";
 import { OneClickModal } from "./OneClickModal";
 import { StockAlertModal } from "@/components/forms/StockAlertModal";
 
@@ -46,9 +38,6 @@ export function ProductCard({
   const [stockAlertOpen, setStockAlertOpen] = useState(false);
 
   const hasDiscount = !!product.oldPrice && product.oldPrice > product.price;
-  const discount = hasDiscount
-    ? discountPercent(product.oldPrice!, product.price)
-    : 0;
 
   const toggleFavorite = useFavorites((s) => s.toggle);
   const isFavorite = useFavorites((s) =>
@@ -121,13 +110,8 @@ export function ProductCard({
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
-          {/* Бейджи */}
-          <div className="absolute left-2 top-2 z-10 flex flex-col gap-1.5">
-            {product.isNew && <NewBadge />}
-            {product.isHit && <HitBadge />}
-            {hasDiscount && <DiscountBadge discount={discount} />}
-            <PriceDropBadge productId={product.id} />
-          </div>
+          {/* Бейджи — единый компонент */}
+          <ProductBadges product={product} size="sm" animated />
 
           {/* Быстрый просмотр */}
           <button
@@ -315,58 +299,5 @@ export function ProductCard({
         onClose={() => setStockAlertOpen(false)}
       />
     </>
-  );
-}
-
-/* ============================================
-   Бейджи — прямые углы, фиксированная ширина 64px
-   ============================================ */
-
-/** NEW — только иконка Sparkles ✨ */
-function NewBadge() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -20, rotate: -10 }}
-      animate={{ opacity: 1, x: 0, rotate: 0 }}
-      transition={{ duration: 0.4 }}
-    >
-      <span
-        aria-label="Новинка"
-        title="Новинка"
-        className="inline-flex w-[64px] items-center justify-center rounded-none bg-accent-2 px-2 py-1.5 text-white shadow-md"
-      >
-        <Sparkles className="h-3.5 w-3.5" />
-      </span>
-    </motion.div>
-  );
-}
-
-/** ХИТ — надпись, зелёный */
-function HitBadge() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -20, rotate: -10 }}
-      animate={{ opacity: 1, x: 0, rotate: 0 }}
-      transition={{ duration: 0.4 }}
-    >
-      <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-green-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
-        ХИТ
-      </span>
-    </motion.div>
-  );
-}
-
-/** Скидка — надпись, красный */
-function DiscountBadge({ discount }: { discount: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, x: -20, rotate: -10 }}
-      animate={{ opacity: 1, x: 0, rotate: 0 }}
-      transition={{ duration: 0.4 }}
-    >
-      <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-red-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
-        -{discount}%
-      </span>
-    </motion.div>
   );
 }

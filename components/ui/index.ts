@@ -1,9 +1,6 @@
 // ============================================
 // UI-компоненты — центральный экспорт
 // ============================================
-// Использование:
-//   import { Button, Badge, Card } from "@/components/ui";
-// ============================================
 
 // Базовые UI
 export { Button } from "./Button";
@@ -33,8 +30,10 @@ export { Breadcrumbs } from "./Breadcrumbs";
 
 // Карточки товара
 export { ProductCard } from "./ProductCard";
+export { BentoProductCard } from "./BentoProductCard";
 export { ProductCardSkeleton, ProductGridSkeleton } from "./ProductCardSkeleton";
 export { ProductGallery } from "./ProductGallery";
+export { ProductBadges } from "./ProductBadges";
 
 // Специфичные
 export { PriceDropBadge } from "./PriceDropBadge";

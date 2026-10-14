@@ -1,5 +1,8 @@
 import type { Product } from "@/types/product";
 
+const PLACEHOLDER = "/placeholder-product.svg";
+const FIVE_PLACEHOLDERS = [PLACEHOLDER, PLACEHOLDER, PLACEHOLDER, PLACEHOLDER, PLACEHOLDER];
+
 export const products: Product[] = [
   {
     id: "1",
@@ -12,13 +15,7 @@ export const products: Product[] = [
     oldPrice: 11990000,
     category: "motors",
     brand: "EScoot",
-    images: [
-      "/placeholder-product.svg",
-      "/placeholder-2.svg",
-      "/placeholder-3.svg",
-      "/placeholder-4.svg",
-      "/placeholder-5.svg",
-    ],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Напряжение", value: "48V" },
       { label: "Мощность", value: "500W" },
@@ -50,11 +47,7 @@ export const products: Product[] = [
     oldPrice: 17900000,
     category: "batteries",
     brand: "EScoot",
-    images: [
-      "/placeholder-product.svg",
-      "/placeholder-2.svg",
-      "/placeholder-3.svg",
-    ],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Напряжение", value: "48V" },
       { label: "Ёмкость", value: "15Ah" },
@@ -85,12 +78,7 @@ export const products: Product[] = [
     price: 249000,
     category: "wheels",
     brand: "CST",
-    images: [
-      "/placeholder-product.svg",
-      "/placeholder-2.svg",
-      "/placeholder-3.svg",
-      "/placeholder-4.svg",
-    ],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Диаметр", value: '10"' },
       { label: "Ширина", value: "2.5" },
@@ -118,10 +106,7 @@ export const products: Product[] = [
     price: 129000,
     category: "brakes",
     brand: "Shimano",
-    images: [
-      "/placeholder-product.svg",
-      "/placeholder-2.svg",
-    ],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Тип", value: "Керамика" },
       { label: "Комплект", value: "2 шт." },
@@ -150,7 +135,7 @@ export const products: Product[] = [
     price: 549000,
     category: "suspension",
     brand: "EScoot",
-    images: ["/placeholder-product.svg"],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Ход", value: "80 мм" },
       { label: "Тип", value: "Масляный" },
@@ -178,7 +163,7 @@ export const products: Product[] = [
     price: 379000,
     category: "electronics",
     brand: "KT",
-    images: ["/placeholder-product.svg"],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Напряжение", value: "48V" },
       { label: "Ток", value: "25A" },
@@ -208,7 +193,7 @@ export const products: Product[] = [
     price: 189000,
     category: "accessories",
     brand: "EScoot",
-    images: ["/placeholder-product.svg"],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Напряжение", value: "48V" },
       { label: "Яркость", value: "1200 лм" },
@@ -236,7 +221,7 @@ export const products: Product[] = [
     price: 15900000,
     category: "motors",
     brand: "EScoot",
-    images: ["/placeholder-product.svg"],
+    images: FIVE_PLACEHOLDERS,
     specs: [
       { label: "Напряжение", value: "60V" },
       { label: "Мощность", value: "1000W" },
