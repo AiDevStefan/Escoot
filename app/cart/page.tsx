@@ -533,7 +533,7 @@ function CartItemRow({
 
           {/* Иконки: избранное + удалить */}
           <div className="flex gap-1">
-            {/* Сердечко — условный рендер, чтобы точно был залит */}
+            {/* Сердечко: fill — атрибут, не CSS-класс */}
             <button
               type="button"
               onClick={onFavorite}
@@ -546,15 +546,11 @@ function CartItemRow({
                   : "border-border text-text-muted hover:border-red-500/50 hover:text-red-500"
               )}
             >
-              {isFavorite ? (
-                <Heart
-                  className="h-3.5 w-3.5"
-                  fill="currentColor"
-                  stroke="currentColor"
-                />
-              ) : (
-                <Heart className="h-3.5 w-3.5" />
-              )}
+              <Heart
+                className="h-3.5 w-3.5"
+                fill={isFavorite ? "currentColor" : "none"}
+                stroke="currentColor"
+              />
             </button>
 
             {/* Удалить */}
