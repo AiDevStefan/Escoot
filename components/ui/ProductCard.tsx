@@ -5,7 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { Bell, Eye, Heart, ShoppingCart, Star, Zap } from "lucide-react";
+import {
+  Bell,
+  Eye,
+  Heart,
+  ShoppingCart,
+  Sparkles,
+  Star,
+  Zap,
+} from "lucide-react";
 import type { Product } from "@/types/product";
 import { formatPrice, discountPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -111,14 +119,13 @@ export function ProductCard({
             />
           </motion.div>
 
-          {/* Лёгкий градиент снизу для глубины */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
 
           {/* Бейджи */}
-          <div className="absolute left-2 top-2 z-10 flex flex-col gap-1">
-            {product.isNew && <Badge color="accent-2">NEW</Badge>}
-            {product.isHit && <Badge color="accent">ХИТ</Badge>}
-            {hasDiscount && <Badge color="red">-{discount}%</Badge>}
+          <div className="absolute left-2 top-2 z-10 flex flex-col gap-1.5">
+            {product.isNew && <NewBadge />}
+            {product.isHit && <HitBadge />}
+            {hasDiscount && <DiscountBadge discount={discount} />}
             <PriceDropBadge productId={product.id} />
           </div>
 
@@ -166,14 +173,12 @@ export function ProductCard({
 
         {/* Текст */}
         <div className="flex flex-1 flex-col p-3 sm:p-4">
-          {/* Рейтинг */}
           <div className="mb-1.5 flex items-center gap-1 text-[11px] text-text-muted sm:text-xs">
             <Star className="h-3 w-3 fill-current text-yellow-500" />
             <span className="text-text">{product.rating}</span>
             <span>({product.reviewsCount})</span>
           </div>
 
-          {/* Название */}
           <div className="mb-2">
             <Link
               href={`/product/${product.slug}`}
@@ -183,12 +188,10 @@ export function ProductCard({
             </Link>
           </div>
 
-          {/* Описание */}
           <p className="mb-4 line-clamp-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
             {product.shortDescription}
           </p>
 
-          {/* Цена */}
           <div className="mt-auto mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="font-mono text-base font-bold text-text sm:text-lg">
               {formatPrice(product.price)}
@@ -200,7 +203,6 @@ export function ProductCard({
             )}
           </div>
 
-          {/* Кнопки */}
           <div className="flex flex-col gap-1.5">
             {product.inStock ? (
               <>
@@ -316,18 +318,12 @@ export function ProductCard({
   );
 }
 
-function Badge({
-  children,
-  color,
-}: {
-  children: React.ReactNode;
-  color: "accent" | "accent-2" | "red";
-}) {
-  const colors = {
-    accent: "bg-accent text-white",
-    "accent-2": "bg-accent-2 text-white",
-    red: "bg-red-500 text-white",
-  };
+/* ============================================
+   Бейджи — прямые углы, фиксированная ширина 64px
+   ============================================ */
+
+/** NEW — только иконка Sparkles ✨ */
+function NewBadge() {
   return (
     <motion.div
       initial={{ opacity: 0, x: -20, rotate: -10 }}
@@ -335,12 +331,41 @@ function Badge({
       transition={{ duration: 0.4 }}
     >
       <span
-        className={cn(
-          "rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider shadow-md",
-          colors[color]
-        )}
+        aria-label="Новинка"
+        title="Новинка"
+        className="inline-flex w-[64px] items-center justify-center rounded-none bg-accent-2 px-2 py-1.5 text-white shadow-md"
       >
-        {children}
+        <Sparkles className="h-3.5 w-3.5" />
+      </span>
+    </motion.div>
+  );
+}
+
+/** ХИТ — надпись, зелёный */
+function HitBadge() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20, rotate: -10 }}
+      animate={{ opacity: 1, x: 0, rotate: 0 }}
+      transition={{ duration: 0.4 }}
+    >
+      <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-green-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+        ХИТ
+      </span>
+    </motion.div>
+  );
+}
+
+/** Скидка — надпись, красный */
+function DiscountBadge({ discount }: { discount: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20, rotate: -10 }}
+      animate={{ opacity: 1, x: 0, rotate: 0 }}
+      transition={{ duration: 0.4 }}
+    >
+      <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-red-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+        -{discount}%
       </span>
     </motion.div>
   );

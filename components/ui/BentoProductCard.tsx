@@ -10,6 +10,7 @@ import {
   Bell,
   Heart,
   ShoppingCart,
+  Sparkles,
   Star,
   Zap,
 } from "lucide-react";
@@ -28,14 +29,6 @@ interface BentoProductCardProps {
   className?: string;
 }
 
-/**
- * Большая bento-карточка для секции «Хиты продаж».
- * Отличие от ProductCard:
- * - увеличенные размеры текста и отступы
- * - характеристики выводятся списком внизу
- * - крупные CTA
- * - градиентная подложка и большая тень
- */
 export function BentoProductCard({
   product,
   className,
@@ -104,17 +97,16 @@ export function BentoProductCard({
             className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
 
-          {/* Градиент снизу */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
           {/* Бейджи */}
           <div className="absolute left-4 top-4 z-10 flex flex-col gap-2">
-            {product.isNew && <Badge color="accent-2">NEW</Badge>}
-            {product.isHit && <Badge color="accent">ХИТ</Badge>}
-            {hasDiscount && <Badge color="red">-{discount}%</Badge>}
+            {product.isNew && <NewBadge />}
+            {product.isHit && <HitBadge />}
+            {hasDiscount && <DiscountBadge discount={discount} />}
           </div>
 
-          {/* Быстрый просмотр — ссылка на страницу */}
+          {/* Кнопка-стрелка */}
           <Link
             href={`/product/${product.slug}`}
             aria-label="Открыть товар"
@@ -128,7 +120,7 @@ export function BentoProductCard({
             <ArrowRight className="h-4 w-4 -rotate-45" />
           </Link>
 
-          {/* Нижняя плашка с названием на картинке */}
+          {/* Название на картинке */}
           <div className="absolute bottom-0 left-0 right-0 z-10 p-5">
             <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-accent-hover">
               {product.brand}
@@ -144,7 +136,6 @@ export function BentoProductCard({
 
         {/* Контент */}
         <div className="flex flex-1 flex-col p-5">
-          {/* Рейтинг + описание */}
           <div className="mb-4 flex items-center gap-2 text-sm text-text-muted">
             <Star className="h-4 w-4 fill-current text-yellow-500" />
             <span className="text-text">{product.rating}</span>
@@ -155,7 +146,6 @@ export function BentoProductCard({
             {product.shortDescription}
           </p>
 
-          {/* Характеристики — 3 в ряд */}
           {product.specs.length > 0 && (
             <ul className="mb-5 grid grid-cols-3 gap-2 border-y border-border/60 py-3 text-xs">
               {product.specs.slice(0, 3).map((spec) => (
@@ -167,7 +157,6 @@ export function BentoProductCard({
             </ul>
           )}
 
-          {/* Цена */}
           <div className="mb-4 flex items-baseline gap-3">
             <span className="font-mono text-2xl font-bold text-text sm:text-3xl">
               {formatPrice(product.price)}
@@ -179,7 +168,6 @@ export function BentoProductCard({
             )}
           </div>
 
-          {/* CTA */}
           <div className="mt-auto flex flex-col gap-2 sm:flex-row">
             {product.inStock ? (
               <>
@@ -244,7 +232,6 @@ export function BentoProductCard({
         </div>
       </motion.div>
 
-      {/* Модалки */}
       <OneClickModal
         product={product}
         isOpen={oneClickOpen}
@@ -259,26 +246,37 @@ export function BentoProductCard({
   );
 }
 
-function Badge({
-  children,
-  color,
-}: {
-  children: React.ReactNode;
-  color: "accent" | "accent-2" | "red";
-}) {
-  const colors = {
-    accent: "bg-accent text-white",
-    "accent-2": "bg-accent-2 text-white",
-    red: "bg-red-500 text-white",
-  };
+/* ============================================
+   Бейджи — прямые углы, фиксированная ширина 64px
+   ============================================ */
+
+/** NEW — только иконка Sparkles ✨ */
+function NewBadge() {
   return (
     <span
-      className={cn(
-        "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider shadow-md",
-        colors[color]
-      )}
+      aria-label="Новинка"
+      title="Новинка"
+      className="inline-flex w-[64px] items-center justify-center rounded-none bg-accent-2 px-2 py-1.5 text-white shadow-md"
     >
-      {children}
+      <Sparkles className="h-3.5 w-3.5" />
+    </span>
+  );
+}
+
+/** ХИТ — надпись, зелёный */
+function HitBadge() {
+  return (
+    <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-green-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+      ХИТ
+    </span>
+  );
+}
+
+/** Скидка — надпись, красный */
+function DiscountBadge({ discount }: { discount: number }) {
+  return (
+    <span className="inline-flex w-[64px] items-center justify-center rounded-none bg-red-500 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-md">
+      -{discount}%
     </span>
   );
 }
