@@ -1,6 +1,8 @@
- "use client";
+"use client";
 
-import { ArrowUpDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpDown, Check, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type SortValue =
@@ -25,37 +27,120 @@ interface SortSelectProps {
 }
 
 export function SortSelect({ value, onChange, className }: SortSelectProps) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const current =
+    OPTIONS.find((o) => o.value === value) ?? OPTIONS[0];
+
+  // Закрытие по клику вне
+  useEffect(() => {
+    if (!open) return;
+
+    const handleClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+
+    document.addEventListener("mousedown", handleClick);
+    document.addEventListener("keydown", handleEsc);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClick);
+      document.removeEventListener("keydown", handleEsc);
+    };
+  }, [open]);
+
+  const handleSelect = (v: SortValue) => {
+    onChange(v);
+    setOpen(false);
+  };
+
   return (
-    <div className={cn("relative", className)}>
-      <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted" />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value as SortValue)}
-        aria-label="Сортировка"
+    <div ref={ref} className={cn("relative", className)}>
+      {/* Кнопка */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
         className={cn(
-          "w-full appearance-none rounded-xl border border-border bg-surface py-2.5 pl-10 pr-8",
-          "text-sm text-text",
-          "transition-colors focus:border-accent focus:outline-none",
-          "focus:ring-2 focus:ring-accent/20",
-          "cursor-pointer"
+          "flex w-full items-center gap-2 rounded-xl border px-3 py-2.5",
+          "text-sm text-text transition-colors",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+          open
+            ? "border-accent bg-surface"
+            : "border-border bg-surface hover:border-accent/50"
         )}
       >
-        {OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-surface">
-            {opt.label}
-          </option>
-        ))}
-      </select>
-      {/* Стрелка справа */}
-      <svg
-        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
+        <ArrowUpDown className="h-4 w-4 flex-shrink-0 text-text-muted" />
+
+        <span className="flex-1 truncate text-left">{current.label}</span>
+
+        <ChevronDown
+          className={cn(
+            "h-4 w-4 flex-shrink-0 text-text-muted transition-transform",
+            open && "rotate-180 text-accent-hover"
+          )}
+        />
+      </button>
+
+      {/* Выпадающее меню */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
+            role="listbox"
+            className={cn(
+              "absolute left-0 right-0 top-full z-50 mt-2",
+              "overflow-hidden rounded-xl border border-border/60 bg-surface",
+              "shadow-2xl shadow-black/40 ring-1 ring-black/20 backdrop-blur-xl"
+            )}
+          >
+            <ul className="py-1">
+              {OPTIONS.map((opt) => {
+                const isActive = opt.value === value;
+
+                return (
+                  <li key={opt.value}>
+                    <button
+                      type="button"
+                      onClick={() => handleSelect(opt.value)}
+                      role="option"
+                      aria-selected={isActive}
+                      className={cn(
+                        "flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors",
+                        isActive
+                          ? "bg-accent/10 text-accent-hover"
+                          : "text-text-muted hover:bg-surface-2 hover:text-text"
+                      )}
+                    >
+                      <span className="flex h-4 w-4 flex-shrink-0 items-center justify-center">
+                        {isActive && (
+                          <Check
+                            className="h-3.5 w-3.5 text-accent-hover"
+                            strokeWidth={3}
+                          />
+                        )}
+                      </span>
+
+                      <span className="flex-1 truncate">{opt.label}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
