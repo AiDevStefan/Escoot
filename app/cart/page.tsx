@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import {
   Check,
   Gift,
-  Heart,
   Minus,
   Package,
   Plus,
@@ -23,7 +22,6 @@ import {
   selectSelectedCount,
 } from "@/store/cart";
 import { useCheckoutSelection } from "@/store/checkout-selection";
-import { useFavorites } from "@/store/favorites";
 import { usePromocodes } from "@/store/promocodes";
 import { formatPrice } from "@/lib/format";
 import { toast } from "@/store/toasts";
@@ -53,10 +51,6 @@ export default function CartPage() {
   const count = useCart(selectCartCount);
   const selectedTotal = useCart(selectSelectedTotal);
   const selectedCount = useCart(selectSelectedCount);
-
-  // Подписка на массив favorites — чтобы компонент перерендеривался
-  const favoriteItems = useFavorites((s) => s.items);
-  const toggleFavorite = useFavorites((s) => s.toggle);
 
   const applyPromocode = usePromocodes((s) => s.applyPromocode);
   const allPromocodes = usePromocodes((s) => s.promocodes);
@@ -244,26 +238,18 @@ export default function CartPage() {
 
           {inStockItems.length > 0 && (
             <ul className="space-y-3">
-              {inStockItems.map((item) => {
-                const isFavorite = favoriteItems.some(
-                  (p) => p.id === item.product.id
-                );
-
-                return (
-                  <CartItemRow
-                    key={item.product.id}
-                    item={item}
-                    isSelected={selected.includes(item.product.id)}
-                    isFavorite={isFavorite}
-                    onToggleSelect={() => toggleSelected(item.product.id)}
-                    onQuantityChange={(q) =>
-                      updateQuantity(item.product.id, q)
-                    }
-                    onRemove={() => remove(item.product.id)}
-                    onFavorite={() => toggleFavorite(item.product)}
-                  />
-                );
-              })}
+              {inStockItems.map((item) => (
+                <CartItemRow
+                  key={item.product.id}
+                  item={item}
+                  isSelected={selected.includes(item.product.id)}
+                  onToggleSelect={() => toggleSelected(item.product.id)}
+                  onQuantityChange={(q) =>
+                    updateQuantity(item.product.id, q)
+                  }
+                  onRemove={() => remove(item.product.id)}
+                />
+              ))}
             </ul>
           )}
 
@@ -412,24 +398,20 @@ export default function CartPage() {
 }
 
 /* ============================================
-   Строка товара в корзине
+   Строка товара в корзине — без сердечка
    ============================================ */
 function CartItemRow({
   item,
   isSelected,
-  isFavorite,
   onToggleSelect,
   onQuantityChange,
   onRemove,
-  onFavorite,
 }: {
   item: { product: any; quantity: number };
   isSelected: boolean;
-  isFavorite: boolean;
   onToggleSelect: () => void;
   onQuantityChange: (q: number) => void;
   onRemove: () => void;
-  onFavorite: () => void;
 }) {
   const { product, quantity } = item;
 
@@ -531,38 +513,15 @@ function CartItemRow({
             </p>
           </div>
 
-          {/* Иконки: избранное + удалить */}
-          <div className="flex gap-1">
-            {/* Сердечко: fill — атрибут, не CSS-класс */}
-            <button
-              type="button"
-              onClick={onFavorite}
-              aria-label={isFavorite ? "Убрать из избранного" : "В избранное"}
-              title={isFavorite ? "Убрать из избранного" : "В избранное"}
-              className={cn(
-                "flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
-                isFavorite
-                  ? "border-red-500/50 bg-red-500/10 text-red-500"
-                  : "border-border text-text-muted hover:border-red-500/50 hover:text-red-500"
-              )}
-            >
-              <Heart
-                className="h-3.5 w-3.5"
-                fill={isFavorite ? "currentColor" : "none"}
-                stroke="currentColor"
-              />
-            </button>
-
-            {/* Удалить */}
-            <IconButton
-              label="Удалить"
-              size="sm"
-              variant="danger"
-              onClick={onRemove}
-            >
-              <Trash2 />
-            </IconButton>
-          </div>
+          {/* Только удалить */}
+          <IconButton
+            label="Удалить"
+            size="sm"
+            variant="danger"
+            onClick={onRemove}
+          >
+            <Trash2 />
+          </IconButton>
         </div>
       </Card>
     </li>
