@@ -54,7 +54,7 @@ export default function CartPage() {
   const selectedTotal = useCart(selectSelectedTotal);
   const selectedCount = useCart(selectSelectedCount);
 
-  // Подписка на favorites — сам массив
+  // Подписка на массив favorites — чтобы компонент перерендеривался
   const favoriteItems = useFavorites((s) => s.items);
   const toggleFavorite = useFavorites((s) => s.toggle);
 
@@ -411,6 +411,9 @@ export default function CartPage() {
   );
 }
 
+/* ============================================
+   Строка товара в корзине
+   ============================================ */
 function CartItemRow({
   item,
   isSelected,
@@ -438,6 +441,7 @@ function CartItemRow({
           isSelected && "border-accent/40 bg-accent/5"
         )}
       >
+        {/* Чекбокс */}
         <button
           type="button"
           onClick={onToggleSelect}
@@ -456,6 +460,7 @@ function CartItemRow({
           </span>
         </button>
 
+        {/* Фото */}
         <Link
           href={`/product/${product.slug}`}
           className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-surface-2"
@@ -469,6 +474,7 @@ function CartItemRow({
           />
         </Link>
 
+        {/* Название */}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {product.sku && (
             <p className="text-[11px] text-text-muted">
@@ -488,7 +494,9 @@ function CartItemRow({
           </p>
         </div>
 
+        {/* Управление */}
         <div className="flex flex-col items-end gap-3">
+          {/* Количество */}
           <div className="flex items-center gap-1 rounded-lg border border-border">
             <button
               type="button"
@@ -511,6 +519,7 @@ function CartItemRow({
             </button>
           </div>
 
+          {/* Цена */}
           <div className="text-right">
             {product.oldPrice && product.oldPrice > product.price && (
               <p className="text-xs text-text-muted line-through">
@@ -522,13 +531,13 @@ function CartItemRow({
             </p>
           </div>
 
+          {/* Иконки: избранное + удалить */}
           <div className="flex gap-1">
+            {/* Сердечко — условный рендер, чтобы точно был залит */}
             <button
               type="button"
               onClick={onFavorite}
-              aria-label={
-                isFavorite ? "Убрать из избранного" : "В избранное"
-              }
+              aria-label={isFavorite ? "Убрать из избранного" : "В избранное"}
               title={isFavorite ? "Убрать из избранного" : "В избранное"}
               className={cn(
                 "flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
@@ -537,14 +546,18 @@ function CartItemRow({
                   : "border-border text-text-muted hover:border-red-500/50 hover:text-red-500"
               )}
             >
-              <Heart
-                className={cn(
-                  "h-3.5 w-3.5",
-                  isFavorite && "fill-current"
-                )}
-              />
+              {isFavorite ? (
+                <Heart
+                  className="h-3.5 w-3.5"
+                  fill="currentColor"
+                  stroke="currentColor"
+                />
+              ) : (
+                <Heart className="h-3.5 w-3.5" />
+              )}
             </button>
 
+            {/* Удалить */}
             <IconButton
               label="Удалить"
               size="sm"
@@ -560,6 +573,9 @@ function CartItemRow({
   );
 }
 
+/* ============================================
+   Товар не в наличии
+   ============================================ */
 function OutOfStockItem({
   item,
   onRemove,
