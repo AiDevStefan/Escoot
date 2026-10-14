@@ -31,6 +31,7 @@ export { Breadcrumbs } from "./Breadcrumbs";
 // Карточки товара
 export { ProductCard } from "./ProductCard";
 export { BentoProductCard } from "./BentoProductCard";
+export { MiniProductCard } from "./MiniProductCard";
 export { ProductCardSkeleton, ProductGridSkeleton } from "./ProductCardSkeleton";
 export { ProductGallery } from "./ProductGallery";
 export { ProductBadges } from "./ProductBadges";
