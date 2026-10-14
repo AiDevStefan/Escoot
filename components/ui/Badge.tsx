@@ -45,9 +45,9 @@ const SOLID_VARIANTS: Record<BadgeVariant, string> = {
 };
 
 const SIZES: Record<BadgeSize, string> = {
-  xs: "px-1.5 py-0.5 text-[9px] gap-1",
-  sm: "px-2 py-0.5 text-[10px] gap-1",
-  md: "px-2.5 py-1 text-xs gap-1.5",
+  xs: "px-2 py-0.5 text-[10px] gap-1",
+  sm: "px-2.5 py-1 text-[11px] gap-1",
+  md: "px-3 py-1.5 text-xs gap-1.5",
 };
 
 const DOT_SIZES: Record<BadgeSize, string> = {
@@ -56,12 +56,12 @@ const DOT_SIZES: Record<BadgeSize, string> = {
   md: "h-1.5 w-1.5",
 };
 
-/** Прозрачный бейдж (для статусов, меток) */
+/** Прозрачный бейдж — прямой угол 90° */
 export function Badge({
   children,
   variant = "accent",
   size = "sm",
-  shape = "pill",
+  shape = "default",
   withDot = false,
   className,
 }: BadgeProps) {
@@ -69,7 +69,7 @@ export function Badge({
     <span
       className={cn(
         "inline-flex items-center font-bold uppercase tracking-wider",
-        shape === "pill" ? "rounded-full" : "rounded-md",
+        shape === "pill" ? "rounded-full" : "rounded-none",
         VARIANTS[variant],
         SIZES[size],
         className
@@ -83,19 +83,19 @@ export function Badge({
   );
 }
 
-/** Solid-бейдж (для NEW/ХИТ/-% поверх фото товара) */
+/** Solid-бейдж — прямой угол 90° */
 export function SolidBadge({
   children,
   variant = "accent",
   size = "sm",
-  shape = "pill",
+  shape = "default",
   className,
 }: Omit<BadgeProps, "withDot">) {
   return (
     <span
       className={cn(
         "inline-flex items-center font-bold uppercase tracking-wider",
-        shape === "pill" ? "rounded-full" : "rounded-md",
+        shape === "pill" ? "rounded-full" : "rounded-none",
         SOLID_VARIANTS[variant],
         SIZES[size],
         className

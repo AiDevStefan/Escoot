@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartPanel } from "@/components/layout/CartPanel";
 import { CookieBanner } from "@/components/layout/CookieBanner";
+import { DevBanner } from "@/components/layout/DevBanner";
 import { ToastContainer } from "@/components/ui/ToastContainer";
 import { VisitTracker } from "@/components/ui/VisitTracker";
 import { ScrollToTop } from "@/components/ui/ScrollToTop";
@@ -13,9 +14,6 @@ import { YandexMetricaGate } from "@/components/analytics/YandexMetricaGate";
 import { organizationJsonLd, websiteJsonLd } from "@/lib/json-ld";
 import "./globals.css";
 
-// Отключаем prerender на сервере — все страницы рендерятся по запросу.
-// Причина: Zustand persist читает localStorage при инициализации,
-// а на сборке localStorage нет — падает prerender.
 export const dynamic = "force-dynamic";
 
 const inter = Inter({
@@ -115,6 +113,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col">
         <YandexMetricaGate>
+          <DevBanner />
           <Suspense fallback={null}>
             <RouteProgress />
           </Suspense>
