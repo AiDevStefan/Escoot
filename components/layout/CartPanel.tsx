@@ -53,7 +53,10 @@ export function CartPanel() {
   const selectedTotal = useCart(selectSelectedTotal);
   const selectedCount = useCart(selectSelectedCount);
 
+  // Подписка на массив favorites, чтобы компонент перерендеривался
+  const favoriteItems = useFavorites((s) => s.items);
   const toggleFavorite = useFavorites((s) => s.toggle);
+
   const applyPromocode = usePromocodes((s) => s.applyPromocode);
   const allPromocodes = usePromocodes((s) => s.promocodes);
 
@@ -67,12 +70,10 @@ export function CartPanel() {
 
   const totalAfterAutoDiscount = selectedTotal - autoDiscount;
 
-  // Находим промокод в сторе
   const promo = promocode
     ? allPromocodes.find((p) => p.code === promocode.code)
     : null;
 
-  // Авто-сброс, если сумма ниже минимальной
   useEffect(() => {
     if (promocode && promo) {
       if (totalAfterAutoDiscount < promo.minOrderAmount) {
@@ -159,6 +160,7 @@ export function CartPanel() {
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
             className="fixed right-0 top-0 z-[101] flex h-full w-full max-w-md flex-col border-l border-border bg-surface shadow-2xl"
           >
+            {/* Заголовок */}
             <div className="flex items-center justify-between border-b border-border p-4">
               <div className="flex items-center gap-2">
                 <ShoppingBag className="h-5 w-5 text-accent-hover" />
@@ -179,6 +181,7 @@ export function CartPanel() {
               </button>
             </div>
 
+            {/* Панель массовых действий */}
             {items.length > 0 && (
               <div className="flex items-center justify-between gap-2 border-b border-border bg-surface-2/30 px-4 py-2">
                 <button
@@ -212,6 +215,7 @@ export function CartPanel() {
               </div>
             )}
 
+            {/* Список товаров */}
             <div className="flex-1 overflow-y-auto p-4">
               {items.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
@@ -232,6 +236,10 @@ export function CartPanel() {
                 <ul className="space-y-3">
                   {items.map((item) => {
                     const isSelected = selected.includes(item.product.id);
+                    const isFavorite = favoriteItems.some(
+                      (p) => p.id === item.product.id
+                    );
+
                     return (
                       <li
                         key={item.product.id}
@@ -327,18 +335,43 @@ export function CartPanel() {
                           </div>
                         </div>
 
+                        {/* Иконки: избранное + удалить */}
                         <div className="flex flex-col gap-1">
+                          {/* Сердечко — fill как АТРИБУТ, не класс */}
                           <button
                             type="button"
                             onClick={() => {
                               toggleFavorite(item.product);
-                              toast.success("Добавлено в избранное");
+                              toast.success(
+                                isFavorite
+                                  ? "Убрано из избранного"
+                                  : "Добавлено в избранное"
+                              );
                             }}
-                            aria-label="В избранное"
-                            className="rounded-md p-1 text-text-muted transition-colors hover:text-red-500"
+                            aria-label={
+                              isFavorite
+                                ? "Убрать из избранного"
+                                : "В избранное"
+                            }
+                            title={
+                              isFavorite
+                                ? "Убрать из избранного"
+                                : "В избранное"
+                            }
+                            className={cn(
+                              "rounded-md p-1 transition-colors",
+                              isFavorite
+                                ? "text-red-500"
+                                : "text-text-muted hover:text-red-500"
+                            )}
                           >
-                            <Heart className="h-4 w-4" />
+                            <Heart
+                              className="h-4 w-4"
+                              fill={isFavorite ? "currentColor" : "none"}
+                              stroke="currentColor"
+                            />
                           </button>
+
                           <button
                             type="button"
                             onClick={() => remove(item.product.id)}
@@ -355,6 +388,7 @@ export function CartPanel() {
               )}
             </div>
 
+            {/* Итого + кнопки */}
             {items.length > 0 && (
               <div className="space-y-3 border-t border-border p-4">
                 {/* Промокод — только форма, если не применён */}
