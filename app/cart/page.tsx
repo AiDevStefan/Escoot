@@ -55,6 +55,9 @@ export default function CartPage() {
   const selectedCount = useCart(selectSelectedCount);
 
   const toggleFavorite = useFavorites((s) => s.toggle);
+  const isFavorite = useFavorites((s) => (id: string) =>
+    s.items.some((p) => p.id === id)
+  );
   const applyPromocode = usePromocodes((s) => s.applyPromocode);
   const allPromocodes = usePromocodes((s) => s.promocodes);
   const setCheckoutSelection = useCheckoutSelection((s) => s.setSelected);
@@ -177,7 +180,6 @@ export default function CartPage() {
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs items={[{ label: "Корзина" }]} />
 
-            {/* Заголовок */}
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold sm:text-4xl">
@@ -247,15 +249,13 @@ export default function CartPage() {
                   key={item.product.id}
                   item={item}
                   isSelected={selected.includes(item.product.id)}
+                  isFavorite={isFavorite(item.product.id)}
                   onToggleSelect={() => toggleSelected(item.product.id)}
                   onQuantityChange={(q) =>
                     updateQuantity(item.product.id, q)
                   }
                   onRemove={() => remove(item.product.id)}
-                  onFavorite={() => {
-                    toggleFavorite(item.product);
-                    toast.success("Добавлено в избранное");
-                  }}
+                  onFavorite={() => toggleFavorite(item.product)}
                 />
               ))}
             </ul>
@@ -408,6 +408,7 @@ export default function CartPage() {
 function CartItemRow({
   item,
   isSelected,
+  isFavorite,
   onToggleSelect,
   onQuantityChange,
   onRemove,
@@ -415,6 +416,7 @@ function CartItemRow({
 }: {
   item: { product: any; quantity: number };
   isSelected: boolean;
+  isFavorite: boolean;
   onToggleSelect: () => void;
   onQuantityChange: (q: number) => void;
   onRemove: () => void;
@@ -515,9 +517,29 @@ function CartItemRow({
           </div>
 
           <div className="flex gap-1">
-            <IconButton label="В избранное" size="sm" onClick={onFavorite}>
-              <Heart />
-            </IconButton>
+            {/* Сердечко — залито, если в избранном */}
+            <button
+              type="button"
+              onClick={onFavorite}
+              aria-label={
+                isFavorite ? "Убрать из избранного" : "В избранное"
+              }
+              title={isFavorite ? "Убрать из избранного" : "В избранное"}
+              className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-md border transition-colors",
+                isFavorite
+                  ? "border-red-500/50 bg-red-500/10 text-red-500"
+                  : "border-border text-text-muted hover:border-red-500/50 hover:text-red-500"
+              )}
+            >
+              <Heart
+                className={cn(
+                  "h-3.5 w-3.5",
+                  isFavorite && "fill-current"
+                )}
+              />
+            </button>
+
             <IconButton
               label="Удалить"
               size="sm"
