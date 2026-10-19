@@ -59,6 +59,7 @@ export default function HomePage() {
     : "Запчасти, тюнинг и ремонт для электроскутеров, электросамокатов, электромотоциклов, электроэндуро и другой электротехники. Оригинальные комплектующие, диагностика, гарантия 12 месяцев.";
 
   const currentWord = HERO_WORDS[wordIndex];
+  const useBento = featured.length >= 4;
 
   return (
     <>
@@ -116,13 +117,15 @@ export default function HomePage() {
               initial={{ opacity: 0, x: -40, y: 20 }}
               animate={{ opacity: 1, x: 0, y: 0 }}
               transition={{ duration: 0.7, delay: 0.15 }}
-              className="mb-4 text-2xl font-bold leading-tight sm:text-3xl lg:text-5xl"
+              className="mb-4 leading-tight"
             >
-              <span className="text-text-muted">Запчасти · </span>
-              <span className="text-text">Тюнинг · </span>
-              <span className="text-text-muted">Ремонт</span>
-              <br className="hidden sm:block" />
-              <span className="relative ml-0 inline-block align-baseline sm:ml-0">
+              {/* Первая строка — мелкая, три слова */}
+              <span className="block text-base font-medium uppercase tracking-[0.18em] text-text-muted sm:text-lg">
+                Запчасти · Тюнинг · Ремонт
+              </span>
+
+              {/* Вторая строка — крупная, меняется */}
+              <span className="relative mt-2 block text-2xl font-bold sm:text-3xl lg:text-5xl">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={wordIndex}
@@ -135,7 +138,7 @@ export default function HomePage() {
                     }}
                     className={`inline-block bg-gradient-to-r ${currentWord.color} bg-clip-text text-transparent`}
                   >
-                    {currentWord.text}
+                    для {currentWord.text}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -286,7 +289,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ХИТЫ — BENTO */}
+      {/* ХИТЫ */}
       {featured.length > 0 && (
         <section className="border-t border-border">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
@@ -312,24 +315,23 @@ export default function HomePage() {
               </Link>
             </motion.div>
 
-            {/* Bento-сетка:
-                - lg: 4 колонки, 2 ряда
-                - первая карточка: col-span-2 row-span-2 (большая, 2×2)
-                - остальные 3: по 1 ячейке в 3-й и 4-й колонке
-                - md: 2 колонки, первая — на всю ширину
-                - мобилка: 1 колонка */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
-              {featured[0] && (
+            {useBento ? (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4 lg:grid-rows-2">
                 <BentoProductCard
                   product={featured[0]}
                   className="md:col-span-2 lg:col-span-2 lg:row-span-2"
                 />
-              )}
-
-              {featured.slice(1, 4).map((product, i) => (
-                <ProductCard key={product.id} product={product} index={i + 1} />
-              ))}
-            </div>
+                {featured.slice(1, 4).map((product, i) => (
+                  <ProductCard key={product.id} product={product} index={i + 1} />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                {featured.map((product, i) => (
+                  <ProductCard key={product.id} product={product} index={i} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       )}

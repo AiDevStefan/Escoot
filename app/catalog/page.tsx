@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { useCategories } from "@/store/categories";
 import { useProducts } from "@/store/products";
 import { searchProducts } from "@/lib/search";
@@ -156,7 +156,6 @@ export default function CatalogPage() {
         </p>
       </div>
 
-      {/* Табы категорий — только на десктопе */}
       <div className="hidden lg:block">
         <CategoryTabs
           categories={categories}
@@ -166,14 +165,13 @@ export default function CatalogPage() {
         />
       </div>
 
-      {/* Общий grid: слева фильтры (sticky), справа товары */}
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-        {/* ЛЕВАЯ КОЛОНКА — фильтры (только lg+) */}
+        {/* ЛЕВАЯ КОЛОНКА — фильтры */}
         <aside className="hidden lg:block">
-          <div className="sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-border/60 bg-surface p-4 hide-scrollbar">
+          <div className="hide-scrollbar sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto rounded-2xl border border-border/60 bg-surface p-4">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-1.5 text-sm font-bold">
-                <SlidersHorizontal className="h-4 w-4 text-accent-hover" />
+                <Search className="h-4 w-4 text-accent-hover" />
                 Фильтры
                 {activeFiltersCount > 0 && (
                   <span className="ml-1 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold text-white">
@@ -181,19 +179,6 @@ export default function CatalogPage() {
                   </span>
                 )}
               </h2>
-              {activeFiltersCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setFilters(DEFAULT_FILTERS);
-                    setActive("all");
-                  }}
-                  aria-label="Сбросить фильтры"
-                  className="rounded-md p-1 text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
             </div>
 
             <FiltersPanel
@@ -206,7 +191,6 @@ export default function CatalogPage() {
 
         {/* ПРАВАЯ КОЛОНКА — контент */}
         <div className="min-w-0">
-          {/* Поиск + сортировка + кнопка мобильных фильтров */}
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <SearchBar
               value={query}
@@ -216,7 +200,6 @@ export default function CatalogPage() {
             />
             <SortSelect value={sort} onChange={setSort} className="sm:w-56" />
 
-            {/* Мобильная кнопка фильтров — только < lg */}
             <div className="lg:hidden">
               <FiltersDrawer
                 filters={filters}
@@ -230,7 +213,6 @@ export default function CatalogPage() {
             </span>
           </div>
 
-          {/* Мобильные табы категорий — только < lg */}
           <div className="lg:hidden">
             <CategoryTabs
               categories={categories}
@@ -271,8 +253,7 @@ export default function CatalogPage() {
               className={cn(
                 "grid grid-cols-2 gap-4",
                 "md:grid-cols-3",
-                // С учётом левой колонки фильтров — 4 колонки макс
-                "lg:grid-cols-4 xl:grid-cols-4"
+                "lg:grid-cols-3 xl:grid-cols-4"
               )}
             >
               {filtered.map((product, i) => (
