@@ -87,7 +87,7 @@ export const useFavorites = create<FavoritesStore>()(
     {
       name: "escoot-favorites",
       version: 2,
-      migrate: (persistedState: unknown, _version: number) => {
+      migrate: (persistedState: unknown) => {
         const state = persistedState as
           | Partial<typeof DEFAULT_STATE>
           | null

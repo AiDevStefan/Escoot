@@ -143,7 +143,7 @@ export const usePromocodes = create<PromocodesStore>()(
     {
       name: "escoot-promocodes",
       version: 2,
-      migrate: (persistedState: unknown, _version: number) => {
+      migrate: (persistedState: unknown) => {
         const state = persistedState as
           | { promocodes?: Promocode[] }
           | null

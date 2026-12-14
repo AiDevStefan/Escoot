@@ -167,7 +167,7 @@ export const useCart = create<CartStore>()(
     {
       name: "escoot-cart",
       version: 6,
-      migrate: (persistedState: unknown, _version: number) => {
+      migrate: (persistedState: unknown) => {
         const state = persistedState as
           | Partial<typeof DEFAULT_STATE>
           | null

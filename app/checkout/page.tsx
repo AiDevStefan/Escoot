@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, ShoppingBag, Tag, X, CreditCard } from "lucide-react";
-import { useCart, selectCartTotal } from "@/store/cart";
+import { Check, ShoppingBag, Tag, X } from "lucide-react";
+import { useCart } from "@/store/cart";
+import { useCheckoutSelection } from "@/store/checkout-selection";
 import { useOrders } from "@/store/orders";
 import { usePromocodes } from "@/store/promocodes";
 import { toast } from "@/store/toasts";
@@ -20,26 +21,69 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { cn } from "@/lib/utils";
 
+const AUTO_DISCOUNT_THRESHOLD = 5_000_000;
+const AUTO_DISCOUNT_PERCENT = 5;
+
 export default function CheckoutPage() {
   const items = useCart((s) => s.items);
-  const total = useCart(selectCartTotal);
   const note = useCart((s) => s.note ?? "");
+  const cartPromocode = useCart((s) => s.promocode);
+  const setCartPromocode = useCart((s) => s.setPromocode);
+  const clearCartPromocode = useCart((s) => s.clearPromocode);
+  const removeFromCart = useCart((s) => s.remove);
   const clearCart = useCart((s) => s.clear);
+
+  const selectedIds = useCheckoutSelection((s) => s.selectedIds);
+  const clearCheckoutSelection = useCheckoutSelection((s) => s.clear);
+
   const addOrder = useOrders((s) => s.addOrder);
   const applyPromocode = usePromocodes((s) => s.applyPromocode);
   const incrementUsage = usePromocodes((s) => s.incrementUsage);
+  const allPromocodes = usePromocodes((s) => s.promocodes);
 
   const [submitted, setSubmitted] = useState(false);
   const [orderId, setOrderId] = useState("");
-
   const [promoInput, setPromoInput] = useState("");
-  const [appliedPromo, setAppliedPromo] = useState<{
-    id: string;
-    code: string;
-    discount: number;
-    freeShipping: boolean;
-  } | null>(null);
   const [promoError, setPromoError] = useState<string | null>(null);
+
+  const checkoutItems = useMemo(() => {
+    const selectedSet = new Set(selectedIds);
+    const selected = items.filter((item) => selectedSet.has(item.product.id));
+    if (selected.length > 0) return selected;
+    return items;
+  }, [items, selectedIds]);
+
+  const subtotal = useMemo(
+    () => checkoutItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0),
+    [checkoutItems]
+  );
+
+  const autoDiscount =
+    subtotal >= AUTO_DISCOUNT_THRESHOLD
+      ? Math.round((subtotal * AUTO_DISCOUNT_PERCENT) / 100)
+      : 0;
+  const totalAfterAutoDiscount = subtotal - autoDiscount;
+  const activePromo = cartPromocode
+    ? allPromocodes.find((p) => p.code === cartPromocode.code) ?? null
+    : null;
+  const promoDiscount = (() => {
+    if (!cartPromocode || !activePromo) return 0;
+    if (totalAfterAutoDiscount < activePromo.minOrderAmount) return 0;
+    if (activePromo.type === "percent") {
+      return Math.round((totalAfterAutoDiscount * activePromo.value) / 100);
+    }
+    if (activePromo.type === "fixed") {
+      return Math.min(activePromo.value, totalAfterAutoDiscount);
+    }
+    return 0;
+  })();
+  const finalTotal = Math.max(0, totalAfterAutoDiscount - promoDiscount);
+
+  useEffect(() => {
+    if (cartPromocode && activePromo && totalAfterAutoDiscount < activePromo.minOrderAmount) {
+      clearCartPromocode();
+    }
+  }, [cartPromocode, activePromo, totalAfterAutoDiscount, clearCartPromocode]);
 
   const {
     register,
@@ -61,10 +105,6 @@ export default function CheckoutPage() {
 
   const consentChecked = watch("consent");
 
-  const finalTotal = appliedPromo
-    ? Math.max(0, total - appliedPromo.discount)
-    : total;
-
   const handleApplyPromo = () => {
     setPromoError(null);
     if (!promoInput.trim()) {
@@ -72,32 +112,37 @@ export default function CheckoutPage() {
       toast.error("Введите промокод");
       return;
     }
-    const result = applyPromocode(promoInput, total);
+    if (subtotal === 0) {
+      setPromoError("Выберите товары для оформления");
+      toast.error("Выберите товары для оформления");
+      return;
+    }
+    const result = applyPromocode(promoInput, totalAfterAutoDiscount);
     if (!result.ok) {
       setPromoError(result.error ?? "Ошибка");
-      setAppliedPromo(null);
       toast.error("Промокод не применён", result.error);
       return;
     }
-    setAppliedPromo({
-      id: result.promocode!.id,
+    setCartPromocode({
       code: result.promocode!.code,
       discount: result.discount ?? 0,
       freeShipping: result.freeShipping ?? false,
     });
     setPromoInput("");
-    toast.success(
-      "Промокод применён!",
-      `Скидка: ${formatPrice(result.discount ?? 0)}`
-    );
+    toast.success("Промокод применён!", `Скидка: ${formatPrice(result.discount ?? 0)}`);
   };
 
   const handleRemovePromo = () => {
-    setAppliedPromo(null);
+    clearCartPromocode();
     setPromoError(null);
   };
 
   const onSubmit = (data: CheckoutFormData) => {
+    if (checkoutItems.length === 0) {
+      toast.error("Нет товаров для оформления", "Выберите товары в корзине");
+      return;
+    }
+
     const order = addOrder(
       {
         fullName: data.fullName,
@@ -107,38 +152,62 @@ export default function CheckoutPage() {
         address: data.address,
         comment: data.comment,
       },
-      items,
-      finalTotal
+      checkoutItems,
+      finalTotal,
+      {
+        subtotal,
+        promocode: cartPromocode
+          ? {
+              code: cartPromocode.code,
+              discount: promoDiscount,
+              freeShipping: cartPromocode.freeShipping,
+            }
+          : undefined,
+      }
     );
     setOrderId(order.id);
 
-    if (appliedPromo) {
-      incrementUsage(appliedPromo.id);
+    if (cartPromocode && activePromo) {
+      incrementUsage(activePromo.id);
     }
 
     setSubmitted(true);
-    clearCart();
+    clearCheckoutSelection();
+    if (selectedIds.length > 0 && checkoutItems.length < items.length) {
+      for (const item of checkoutItems) removeFromCart(item.product.id);
+      clearCartPromocode();
+    } else {
+      clearCart();
+    }
     toast.success("Заказ оформлен!", `Номер: ${order.id}`);
   };
 
-  if (items.length === 0 && !submitted) {
+  if (checkoutItems.length === 0 && !submitted) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <Breadcrumbs
-          items={[{ label: "Корзина" }, { label: "Оформление" }]}
+          items={[{ label: "Корзина", href: "/cart" }, { label: "Оформление" }]}
         />
         <div className="rounded-2xl border border-border/60 bg-surface py-20 text-center">
           <ShoppingBag className="mx-auto mb-4 h-16 w-16 text-text-muted/40" />
-          <h1 className="mb-2 text-2xl font-bold">Корзина пуста</h1>
+          <h1 className="mb-2 text-2xl font-bold">Нет товаров для оформления</h1>
           <p className="mb-6 text-text-muted">
-            Добавьте товары, чтобы оформить заказ
+            Выберите товары в корзине или вернитесь в каталог
           </p>
-          <Link
-            href="/catalog"
-            className="inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-accent-hover"
-          >
-            Перейти в каталог
-          </Link>
+          <div className="flex flex-wrap justify-center gap-3">
+            <Link
+              href="/cart"
+              className="rounded-xl border border-border bg-surface px-6 py-3 text-sm font-bold text-text transition-colors hover:border-accent hover:text-accent-hover"
+            >
+              В корзину
+            </Link>
+            <Link
+              href="/catalog"
+              className="inline-block rounded-xl bg-accent px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-accent-hover"
+            >
+              Перейти в каталог
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -149,7 +218,7 @@ export default function CheckoutPage() {
       <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <Breadcrumbs
           items={[
-            { label: "Корзина" },
+            { label: "Корзина", href: "/cart" },
             { label: "Оформление" },
             { label: "Готово" },
           ]}
@@ -166,7 +235,7 @@ export default function CheckoutPage() {
             </span>
           </p>
           <p className="mb-8 text-sm text-text-muted">
-            Мы свяжемся с вами в течение 15 минут для подтверждения
+            Это демо-версия магазина для портфолио: заказ сохранён локально в браузере.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <Link
@@ -190,10 +259,9 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <Breadcrumbs
-        items={[{ label: "Корзина" }, { label: "Оформление" }]}
+        items={[{ label: "Корзина", href: "/cart" }, { label: "Оформление" }]}
       />
 
-            {/* Заголовок */}
       <div className="mb-8">
         <h1 className="text-3xl font-bold sm:text-4xl">
           <span className="bg-gradient-to-r from-accent to-accent-hover bg-clip-text text-transparent">
@@ -202,7 +270,7 @@ export default function CheckoutPage() {
           заказа
         </h1>
         <p className="mt-2 text-sm text-text-muted">
-          Заполните контактные данные — мы свяжемся для подтверждения
+          Заполните контактные данные. Это демо-оформление без реальной оплаты.
         </p>
       </div>
 
@@ -218,8 +286,8 @@ export default function CheckoutPage() {
               </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Input
-                  label="ФИО"
-                  placeholder="Иванов Иван Иванович"
+                  label="Имя"
+                  placeholder="Иван Иванов"
                   required
                   error={errors.fullName?.message}
                   {...register("fullName")}
@@ -261,7 +329,7 @@ export default function CheckoutPage() {
                 />
                 <Input
                   label="Адрес"
-                  placeholder="ул. Примерная, д. 1, кв. 1"
+                  placeholder="ул. Пушкина, д. 1, кв. 1"
                   required
                   error={errors.address?.message}
                   {...register("address")}
@@ -272,14 +340,14 @@ export default function CheckoutPage() {
                   Комментарий к заказу
                   {note && (
                     <span className="ml-2 text-text-muted/60">
-                      (подставлено из корзины)
+                      (подставлен из корзины)
                     </span>
                   )}
                 </label>
                 <textarea
                   {...register("comment")}
                   rows={3}
-                  placeholder="Например: позвонить за час"
+                  placeholder="Например: позвоните перед доставкой"
                   className="w-full resize-none rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-text placeholder:text-text-muted/60 transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
               </div>
@@ -289,14 +357,13 @@ export default function CheckoutPage() {
               <Checkbox
                 label={
                   <>
-                    Я согласен на обработку персональных данных в соответствии
-                    с{" "}
+                    Я соглашаюсь на обработку персональных данных и принимаю{" "}
                     <Link
                       href="/privacy"
                       target="_blank"
                       className="text-accent-hover underline hover:text-accent"
                     >
-                      Политикой конфиденциальности
+                      политику конфиденциальности
                     </Link>{" "}
                     и{" "}
                     <Link
@@ -304,7 +371,7 @@ export default function CheckoutPage() {
                       target="_blank"
                       className="text-accent-hover underline hover:text-accent"
                     >
-                      Публичной офертой
+                      публичную оферту
                     </Link>
                   </>
                 }
@@ -319,7 +386,7 @@ export default function CheckoutPage() {
               <h2 className="mb-4 text-base font-bold">Ваш заказ</h2>
 
               <ul className="mb-4 max-h-72 space-y-3 overflow-y-auto pr-1">
-                {items.map((item) => (
+                {checkoutItems.map((item) => (
                   <li key={item.product.id} className="flex gap-3">
                     <div className="relative h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-surface-2">
                       <Image
@@ -351,19 +418,19 @@ export default function CheckoutPage() {
                   Промокод
                 </label>
 
-                {appliedPromo ? (
+                {cartPromocode ? (
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-green-500/30 bg-green-500/10 px-3 py-2">
                     <div className="flex items-center gap-2">
                       <Check className="h-4 w-4 text-green-500" />
                       <span className="font-mono text-sm font-bold text-green-500">
-                        {appliedPromo.code}
+                        {cartPromocode.code}
                       </span>
-                      {appliedPromo.discount > 0 && (
+                      {promoDiscount > 0 && (
                         <span className="text-xs text-green-500">
-                          −{formatPrice(appliedPromo.discount)}
+                          −{formatPrice(promoDiscount)}
                         </span>
                       )}
-                      {appliedPromo.freeShipping && (
+                      {cartPromocode.freeShipping && (
                         <span className="text-xs text-green-500">
                           Бесплатная доставка
                         </span>
@@ -372,7 +439,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={handleRemovePromo}
-                      aria-label="Убрать промокод"
+                      aria-label="Удалить промокод"
                       className="rounded p-0.5 text-green-500 transition-colors hover:text-red-500"
                     >
                       <X className="h-4 w-4" />
@@ -406,15 +473,22 @@ export default function CheckoutPage() {
 
               <div className="space-y-2 border-t border-border pt-4">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-text-muted">Товары</span>
-                  <span className="text-text">{formatPrice(total)}</span>
+                  <span className="text-text-muted">Товары ({checkoutItems.length})</span>
+                  <span className="text-text">{formatPrice(subtotal)}</span>
                 </div>
 
-                {appliedPromo && appliedPromo.discount > 0 && (
+                {autoDiscount > 0 && (
+                  <div className="flex items-center justify-between text-sm text-green-500">
+                    <span>Скидка {AUTO_DISCOUNT_PERCENT}%</span>
+                    <span>−{formatPrice(autoDiscount)}</span>
+                  </div>
+                )}
+
+                {cartPromocode && promoDiscount > 0 && (
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-green-500">Скидка</span>
+                    <span className="text-green-500">Промокод</span>
                     <span className="text-green-500">
-                      −{formatPrice(appliedPromo.discount)}
+                      −{formatPrice(promoDiscount)}
                     </span>
                   </div>
                 )}
@@ -422,10 +496,10 @@ export default function CheckoutPage() {
                 <div className="flex items-center justify-between text-sm">
                   <span className="text-text-muted">Доставка</span>
                   <span className="text-text">
-                    {appliedPromo?.freeShipping ? (
+                    {cartPromocode?.freeShipping ? (
                       <span className="text-green-500">Бесплатно</span>
                     ) : (
-                      "Уточним"
+                      "Уточним при подтверждении"
                     )}
                   </span>
                 </div>

@@ -18,7 +18,7 @@ interface VisitsStore {
 
 export const useVisits = create<VisitsStore>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       total: 0,
       lastVisit: null,
       byDay: {},

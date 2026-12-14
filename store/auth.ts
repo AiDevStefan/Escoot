@@ -114,7 +114,8 @@ export const useAuth = create<AuthStore>()(
         if (found.password !== password) {
           return { ok: false, error: "Неверный пароль" };
         }
-        const { password: _pw, ...user } = found;
+        const { password: _password, ...user } = found;
+        void _password;
         set({ user });
         return { ok: true };
       },
@@ -216,7 +217,7 @@ export const useAuth = create<AuthStore>()(
     {
       name: "escoot-auth",
       version: 2,
-      migrate: (persistedState: unknown, _version: number) => {
+      migrate: (persistedState: unknown) => {
         const state = persistedState as
           | { user?: User | null; users?: Array<User & { password: string }> }
           | null
